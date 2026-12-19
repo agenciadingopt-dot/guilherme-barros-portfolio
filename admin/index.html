@@ -5,8 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Painel — Guilherme Barros</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111}
+header{background:#111;color:#fff;padding:1rem}header h1{margin:0;font-size:1.3rem}header span{color:#f26a0a}
+main{max-width:760px;margin:0 auto;padding:1rem}
+button,a.btn{display:inline-block;border:0;border-radius:.6rem;padding:.9rem 1.2rem;background:#f26a0a;color:#fff;font-size:1rem;text-decoration:none;cursor:pointer}
+button.ghost{background:#111}button.danger{background:#fff;color:#c00;border:1px solid #c00}
+.card{border:1px solid #ddd;border-radius:1rem;padding:1rem;margin:1rem 0}
+label{display:block;font-weight:600;margin:.8rem 0 .3rem}
+input[type=text],textarea{width:100%;padding:.8rem;border:1px solid #bbb;border-radius:.6rem;font-size:1rem}
+.thumbs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:.5rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}#status{margin:1rem 0;font-weight:600}
+</style>
 </head>
 <body>
-<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+<header><h1>Painel <span>Guilherme Barros</span></h1></header>
+<main id="app"><p>A carregar...</p></main>
+<script>
+const REPO="agenciadingopt-dot/guilherme-barros-portfolio";
+const API="https://api.github.com/repos/"+REPO+"/contents/";
+const token=localStorage.getItem("painel-token");
+const app=document.getElementById("app");
+let data=null,sha=null;
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
+function status(msg){let s=document.getElementById("status");if(!s){s=el("p");s.id="status";app.prepend(s);}s.textContent=msg;}
+function b64encode(str){return btoa(String.fromCharCode(...new TextEncoder().encode(str)));}
+function b64decode(b64){return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g,"")),c=>c.charCodeAt(0)));}
+async function gh(path,opts){
+const r=await fetch(API+path,Object.assign({headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json"}},opts||{}));
+if(!r.ok)throw new Error("GitHub "+r.status);
+return r.json();
+}
+async function load(){
+if(!token){app.innerHTML="";const p=el("p","Entre com a sua conta GitHub para editar os projetos.");const a=el("a","Entrar com GitHub");a.className="btn";a.href="/api/auth";app.append(p,a);return;}
+try{
+const file=await gh("content/projects.json?ref=main");
+sha=file.sha;data=JSON.parse(b64decode(file.content));render();
+}catch(e){app.innerHTML="";app.append(el("p","Erro a carregar: "+e.message));const b=el("button","Entrar outra vez");b.onclick=()=>{localStorage.removeItem("painel-token");location.href="/api/auth";};app.append(b);}
+}
+function field(card,label,value,oninput,area){
+card.append(el("label",label));
+const i=document.createElement(area?"textarea":"input");if(!area)i.type="text";i.value=value||"";i.oninput=()=>oninput(i.value);card.append(i);
+}
+function render(){
+app.innerHTML="";
+const top=el("div");top.className="row";
+const add=el("button","Adicionar projeto");
+add.onclick=()=>{data.projects.push({name:"Novo projeto",cat:"",desc:"",coverClass:"tall",images:[]});render();status("Projeto adicionado. Não se esqueça de guardar.");};
+const save=el("button","Guardar");save.onclick=saveAll;
+const out=el("button","Sair");out.className="ghost";out.onclick=()=>{localStorage.removeItem("painel-token");location.reload();};
+top.append(add,save,out);app.append(top);
+const st=el("p","");st.id="status";app.append(st);
+data.projects.forEach((p,idx)=>{
+const card=el("section");card.className="card";
+card.append(el("h2",p.name||"Projeto"));
+field(card,"Nome",p.name,v=>p.name=v);
+field(card,"Categoria",p.cat,v=>p.cat=v);
+field(card,"Frase",p.desc,v=>p.desc=v,true);
+const thumbs=el("div");thumbs.className="thumbs";
+(p.images||[]).forEach(img=>{const im=document.createElement("img");im.src="/"+img.src;im.alt=img.alt||"";thumbs.append(im);});
+card.append(thumbs);
+card.append(el("label","Enviar imagem"));
+const file=document.createElement("input");file.type="file";file.accept="image/*";
+file.onchange=()=>uploadImage(p,file.files[0]);
+card.append(file);
+const row=el("div");row.className="row";
+const del=el("button","Remover projeto");del.className="danger";
+del.onclick=()=>{if(confirm("Remover "+p.name+"?")){data.projects.splice(idx,1);render();status("Projeto removido. Não se esqueça de guardar.");}};
+row.append(del);card.append(row);
+app.append(card);
+});
+}
+async function uploadImage(project,file){
+if(!file)return;
+status("A enviar imagem...");
+try{
+const buf=new Uint8Array(await file.arrayBuffer());
+let bin="";buf.forEach(b=>bin+=String.fromCharCode(b));
+const safe=file.name.toLowerCase().replace(/[^a-z0-9.]+/g,"-");
+const path="assets/uploads/"+Date.now()+"-"+safe;
+await gh(path,{method:"PUT",body:JSON.stringify({message:"Upload imagem painel: "+safe,content:btoa(bin),branch:"main"})});
+project.images=project.images||[];
+project.images.push({src:path,alt:project.name||"",caption:""});
+render();status("Imagem enviada. Toque em Guardar para publicar no projeto.");
+}catch(e){status("Erro no upload: "+e.message);}
+}
+async function saveAll(){
+status("A guardar...");
+try{
+const res=await gh("content/projects.json",{method:"PUT",body:JSON.stringify({message:"Atualizar projetos pelo painel",content:b64encode(JSON.stringify(data,null,2)+"\n"),sha:sha,branch:"main"})});
+sha=res.content.sha;status("Guardado. O site atualiza em instantes.");
+}catch(e){status("Erro ao guardar: "+e.message+" Recarregue a página e tente outra vez.");}
+}
+load();
+</script>
 </body>
 </html>
