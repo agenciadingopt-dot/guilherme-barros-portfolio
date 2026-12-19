@@ -1,0 +1,37 @@
+backend:
+  name: github
+  repo: agenciadingopt-dot/guilherme-barros-portfolio
+  branch: main
+  base_url: https://guilherme-barros-portfolio.vercel.app
+  auth_endpoint: api/auth
+media_folder: assets/uploads
+public_folder: /assets/uploads
+locale: pt
+collections:
+  - name: site
+    label: Site
+    files:
+      - name: projetos
+        label: Projetos
+        file: content/projects.json
+        fields:
+          - name: projects
+            label: Projetos
+            widget: list
+            summary: "{{name}}"
+            fields:
+              - { name: name, label: Nome, widget: string }
+              - { name: cat, label: Categoria, widget: string, required: false }
+              - { name: desc, label: Frase, widget: text, required: false }
+              - name: coverClass
+                label: Formato da capa
+                widget: select
+                required: false
+                options: ["tall", "mid"]
+              - name: images
+                label: Imagens
+                widget: list
+                fields:
+                  - { name: src, label: Imagem, widget: image }
+                  - { name: alt, label: Descrição da imagem, widget: string, required: false }
+                  - { name: caption, label: Legenda, widget: string, required: false }
