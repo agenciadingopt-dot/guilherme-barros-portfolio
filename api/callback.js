@@ -1,13 +1,19 @@
 export default async function handler(req, res) {
 const code = req.query.code;
-let payload, ok = false, msg;
+let payload, ok = false, msg, userJson = "null";
 try {
 const r = await fetch("https://github.com/login/oauth/access_token", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ client_id: process.env.GITHUB_CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, code }) });
 const data = await r.json();
-if (data.access_token) { ok = true; payload = "success:" + JSON.stringify({ token: data.access_token, provider: "github" }); msg = "Autenticado, pode fechar esta janela."; }
-else { payload = "error:" + JSON.stringify(data); msg = "Erro na autenticação: " + (data.error_description || data.error || "sem token"); }
+if (data.access_token) {
+ok = true;
+payload = "success:" + JSON.stringify({ token: data.access_token, provider: "github" });
+msg = "Autenticado, a abrir o painel...";
+let profile = {};
+try { const u = await fetch("https://api.github.com/user", { headers: { Authorization: "Bearer " + data.access_token, Accept: "application/vnd.github+json" } }); profile = await u.json(); } catch (e) {}
+userJson = JSON.stringify({ name: profile.name || profile.login || "", login: profile.login || "", avatar_url: profile.avatar_url || "", token: data.access_token, backendName: "github", provider: "github" });
+} else { payload = "error:" + JSON.stringify(data); msg = "Erro na autenticação: " + (data.error_description || data.error || "sem token"); }
 } catch (e) { payload = "error:" + JSON.stringify({ error: String(e) }); msg = "Erro na autenticação: " + String(e); }
 res.setHeader("Content-Type", "text/html; charset=utf-8");
-const closeScript = ok ? "setTimeout(function(){window.close();},3000);" : "";
-res.end("<!doctype html><html lang=pt><head><meta charset=utf-8><title>Painel</title></head><body style=\"font-family:system-ui,sans-serif;padding:2rem\"><p>" + msg + "</p><script>(function(){var message=\"authorization:github:" + payload + "\";function send(origin){if(window.opener){try{window.opener.postMessage(message,origin);}catch(e){}}}window.addEventListener(\"message\",function(e){send(e.origin);},false);if(window.opener){try{window.opener.postMessage(\"authorizing:github\",\"*\");}catch(e){}}send(\"*\");setTimeout(function(){send(\"*\");},500);" + closeScript + "})();</" + "script></body></html>");
+const successScript = ok ? "try{var user=" + userJson + ";localStorage.setItem(\"decap-cms-user\",JSON.stringify(user));localStorage.setItem(\"netlify-cms-user\",JSON.stringify(user));}catch(e){}setTimeout(function(){window.location.replace(\"/admin/\");},2500);" : "";
+res.end("<!doctype html><html lang=pt><head><meta charset=utf-8><title>Painel</title></head><body style=\"font-family:system-ui,sans-serif;padding:2rem\"><p>" + msg + "</p><script>(function(){var message=\"authorization:github:" + payload + "\";function send(origin){if(window.opener){try{window.opener.postMessage(message,origin);}catch(e){}}}window.addEventListener(\"message\",function(e){send(e.origin);},false);if(window.opener){try{window.opener.postMessage(\"authorizing:github\",\"*\");}catch(e){}}send(\"*\");setTimeout(function(){send(\"*\");},500);" + successScript + "})();</" + "script></body></html>");
 }
