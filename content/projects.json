@@ -1,0 +1,89 @@
+{
+  "projects": [
+    {
+      "name": "Apogee",
+      "cat": "Campanha · Produto",
+      "desc": "Campanha e imagens de produto para uma marca de gin premium.",
+      "coverClass": "tall",
+      "images": [
+        {
+          "src": "assets/projeto-01-08642dad.jpg",
+          "alt": "Post Apogee Gin zero álcool: garrafa ao lado de jornal com a chamada Janeiro Seco não precisa ser sem graça",
+          "caption": "Gin zero álcool"
+        },
+        {
+          "src": "assets/projeto-02-bd8a3121.jpg",
+          "alt": "Post Apogee Spritz: taça de spritz com laranja ao lado da garrafa vermelha, à beira da piscina",
+          "caption": "Spritz"
+        },
+        {
+          "src": "assets/projeto-03-e3b38160.jpg",
+          "alt": "Post Apogee: duas taças em brinde com a frase O drink que vai com você",
+          "caption": "Brinde"
+        }
+      ]
+    },
+    {
+      "name": "Nutrify",
+      "cat": "Embalagem · Identidade",
+      "desc": "Embalagens e identidade da linha de nutrição da Integralmédica.",
+      "coverClass": "mid",
+      "images": [
+        {
+          "src": "assets/projeto-04-a430bee4.jpg",
+          "alt": "Prancha Nutrify VeganPro: latas de proteína vegetal nos sabores baunilha e cacau, com selos gluten free, lactose free, soy free e clean label",
+          "caption": "VeganPro"
+        },
+        {
+          "src": "assets/projeto-05-fe4314c0.jpg",
+          "alt": "Prancha Nutrify Whey Protein: três latas de proteína iso e hidro com selos clean label",
+          "caption": "Whey Protein"
+        },
+        {
+          "src": "assets/projeto-06-f4169196.jpg",
+          "alt": "Prancha Nutrify Collagen Renew: latas de colágeno hidrolisado com selos sugar free, gluten free e lactose free",
+          "caption": "Collagen Renew"
+        },
+        {
+          "src": "assets/projeto-07-358d52ad.jpg",
+          "alt": "Prancha Nutrify Collagen II: frasco de colágeno tipo II 40 mg com selos clean label",
+          "caption": "Collagen II"
+        },
+        {
+          "src": "assets/projeto-08-06a25ff2.jpg",
+          "alt": "Prancha Nutrify Fiber Balance: lata de fibras reguladoras com selos gluten free, lactose free e clean label",
+          "caption": "Fiber Balance"
+        }
+      ]
+    },
+    {
+      "name": "Rush",
+      "cat": "Identidade · Manual de marca",
+      "desc": "Identidade visual com manual de marca completo.",
+      "images": [
+        {
+          "src": "assets/projeto-09-2c4ae26d.jpg",
+          "alt": "Capa do manual de marca Rush: logotipo rosa sobre cidade à noite com rastros de luz vermelhos e a assinatura We move brands",
+          "caption": "Manual de marca — capa"
+        }
+      ]
+    },
+    {
+      "name": "Minascar",
+      "cat": "Sinalização",
+      "desc": "Logo e sinalização da oficina — placa de entrada e placas das vagas.",
+      "images": [
+        {
+          "src": "assets/projeto-10-a8b70d79.png",
+          "alt": "Placa de entrada da oficina Minascar, logo branco sobre fundo preto",
+          "caption": "Placa de entrada"
+        },
+        {
+          "src": "assets/projeto-11-10c9909e.png",
+          "alt": "Placa de vaga reservada da Minascar",
+          "caption": "Placa de vaga"
+        }
+      ]
+    }
+  ]
+}
